@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1820 420" role="img" aria-labelledby="title desc">
+  <title id="title">Stocklytics Wordmark</title>
+  <desc id="desc">Stocklytics wordmark with circular growth icon.</desc>
+  <defs>
+    <linearGradient id="cyanBars" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#26cfd9"/>
+      <stop offset="100%" stop-color="#54e0e7"/>
+    </linearGradient>
+    <linearGradient id="navyStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0a2f58"/>
+      <stop offset="100%" stop-color="#072347"/>
+    </linearGradient>
+  </defs>
+
+  <text x="22" y="244" fill="rgb(62, 207, 207)" font-size="176" font-family="Codec Pro, Sora, sans-serif" font-weight="800" letter-spacing="-1">STOCKLYTICS</text>
+
+  <g transform="translate(1402,-14) scale(0.37)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M78 536a432 432 0 0 1 735-259" stroke="url(#navyStroke)" stroke-width="38"/>
+    <path d="M945 590a432 432 0 0 1-863 0" stroke="url(#navyStroke)" stroke-width="38"/>
+
+    <rect x="170" y="602" width="115" height="215" fill="url(#cyanBars)" stroke="none"/>
+    <rect x="332" y="460" width="115" height="357" fill="url(#cyanBars)" stroke="none"/>
+    <rect x="494" y="320" width="115" height="497" fill="url(#cyanBars)" stroke="none"/>
+    <rect x="656" y="236" width="115" height="581" fill="url(#cyanBars)" stroke="none"/>
+
+    <path d="M160 733l142-133 73 66 128-122 70 63 382-350" stroke="url(#navyStroke)" stroke-width="54"/>
+    <path d="M876 294l125-40-39 127" stroke="url(#navyStroke)" stroke-width="54"/>
+  </g>
+</svg>

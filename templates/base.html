@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Stocklytics{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='brand/stocklytics-mark.svg') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* DESIGN TOKENS --------------------------------------------------------- */
+    :root {
+      --bg-0:       #080c10;
+      --bg-1:       #0d1117;
+      --bg-2:       #141b24;
+      --bg-3:       #1c2533;
+      --surface:    #1e2a3a;
+      --surface-hi: #253347;
+      --border:     rgba(99,179,237,0.12);
+      --border-hi:  rgba(99,179,237,0.30);
+
+      --accent:     #3ecfcf;
+      --accent-dim: #2a9898;
+      --accent-glow:rgba(62,207,207,0.18);
+
+      --positive:   #22c55e;
+      --positive-bg:rgba(34,197,94,0.12);
+      --negative:   #ef4444;
+      --negative-bg:rgba(239,68,68,0.12);
+      --neutral:    #94a3b8;
+      --neutral-bg: rgba(148,163,184,0.10);
+      --warning:    #f59e0b;
+
+      --text-primary:  #e2e8f0;
+      --text-secondary:#94a3b8;
+      --text-muted:    #4a5568;
+
+      --font-display: 'Syne', sans-serif;
+      --font-mono:    'Space Mono', monospace;
+
+      --radius:   8px;
+      --radius-lg:14px;
+      --radius-xl:20px;
+      --shadow:   0 4px 24px rgba(0,0,0,0.5);
+      --shadow-lg:0 8px 48px rgba(0,0,0,0.7);
+    }
+
+    /* RESET ----------------------------------------------------------------- */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 15px; scroll-behavior: smooth; }
+    body {
+      background: var(--bg-0);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      min-height: 100vh;
+      line-height: 1.65;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      background-image:
+        linear-gradient(rgba(62,207,207,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(62,207,207,0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    img { display: block; max-width: 100%; }
+
+    /* NAVIGATION ------------------------------------------------------------ */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8,12,16,0.88);
+      backdrop-filter: blur(16px) saturate(180%);
+      border-bottom: 1px solid var(--border);
+      padding: 0 1.1rem;
+      height: 64px;
+      display: flex;
+      align-items: center;
+    }
+    .navbar__inner {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+    .navbar__brand {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      flex: 0 0 auto;
+      margin-left: auto;
+    }
+    .navbar__brand:hover { text-decoration: none; }
+    .navbar__brand-wordmark {
+      width: 176px;
+      height: auto;
+      opacity: 0.98;
+    }
+    .navbar__links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      flex: 1;
+    }
+    .navbar__links a {
+      padding: 0.35rem 0.85rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      transition: all 0.2s;
+    }
+    .navbar__links a:hover,
+    .navbar__links a.active {
+      color: var(--accent);
+      background: var(--accent-glow);
+      text-decoration: none;
+    }
+
+    /* PAGE WRAPPER ---------------------------------------------------------- */
+    .page {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 2.5rem 1.4rem 4rem;
+    }
+
+    /* PAGE HEADER ----------------------------------------------------------- */
+    .page-header {
+      margin-bottom: 2.5rem;
+    }
+    .page-header__eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent-dim);
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+    }
+    .page-header__title {
+      font-family: 'Sora', var(--font-display);
+      font-size: 2.4rem;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      margin-bottom: 0.22rem;
+      text-rendering: geometricPrecision;
+      overflow: visible;
+    }
+    .page-header__title span {
+      color: var(--accent);
+      display: inline;
+      vertical-align: baseline;
+    }
+    .page-header__sub {
+      margin-top: 0.6rem;
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      max-width: 540px;
+    }
+
+    /* CARDS ----------------------------------------------------------------- */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1.5rem;
+    }
+    .card--hi {
+      background: var(--surface-hi);
+      border-color: var(--border-hi);
+    }
+    .card__label {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+      font-weight: 700;
+    }
+    .card__title {
+      font-family: var(--font-display);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* BADGES ---------------------------------------------------------------- */
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.6rem;
+      border-radius: 4px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .badge--positive { background: var(--positive-bg); color: var(--positive); border: 1px solid rgba(34,197,94,0.3); }
+    .badge--negative { background: var(--negative-bg); color: var(--negative); border: 1px solid rgba(239,68,68,0.3); }
+    .badge--neutral  { background: var(--neutral-bg);  color: var(--neutral);  border: 1px solid rgba(148,163,184,0.2); }
+    .badge--event    { background: rgba(245,158,11,0.1); color: var(--warning); border: 1px solid rgba(245,158,11,0.3); }
+    .badge--accent   { background: var(--accent-glow); color: var(--accent); border: 1px solid rgba(62,207,207,0.3); }
+
+    /* STAT CHIP ------------------------------------------------------------- */
+    .stat-chip {
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.8rem 1.2rem;
+    }
+    .stat-chip__label { font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); }
+    .stat-chip__value { font-family: var(--font-display); font-size: 1.5rem; font-weight: 700; margin-top: 0.2rem; line-height: 1.2; padding-bottom: 0.06em; }
+    .stat-chip__value.up   { color: var(--positive); }
+    .stat-chip__value.down { color: var(--negative); }
+    .stat-chip__value.flat { color: var(--text-primary); }
+
+    /* ALERT ----------------------------------------------------------------- */
+    .alert {
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius);
+      margin-bottom: 1.5rem;
+      font-size: 0.88rem;
+    }
+    .alert--error { background: var(--negative-bg); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+    .alert--info  { background: var(--accent-glow);  border: 1px solid rgba(62,207,207,0.25); color: var(--accent); }
+
+    /* DIVIDER --------------------------------------------------------------- */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 1.5rem 0;
+    }
+
+    /* GRID HELPERS ---------------------------------------------------------- */
+    .grid-2 { display: grid; grid-template-columns: repeat(2,1fr); gap: 1.25rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 1.25rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 1rem; }
+    @media(max-width:1024px) { .grid-4 { grid-template-columns: repeat(2,1fr); } .grid-3 { grid-template-columns: repeat(2,1fr); } }
+    @media(max-width:640px)  { .grid-2,.grid-3,.grid-4 { grid-template-columns: 1fr; } }
+    @media(max-width:760px) {
+      .navbar {
+        height: auto;
+        padding: 0.6rem 0.9rem;
+      }
+      .navbar__inner {
+        flex-wrap: wrap;
+        gap: 0.65rem 0.9rem;
+      }
+      .navbar__brand-wordmark {
+        width: 138px;
+      }
+    }
+
+    /* FOOTER ---------------------------------------------------------------- */
+    .footer {
+      margin-top: 4rem;
+      padding: 1.5rem 2rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+    }
+    /* ANIMATIONS ------------------------------------------------------------ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.4s ease both; }
+    .fade-up-d1 { animation-delay: 0.05s; }
+    .fade-up-d2 { animation-delay: 0.10s; }
+    .fade-up-d3 { animation-delay: 0.15s; }
+    .fade-up-d4 { animation-delay: 0.20s; }
+
+    @keyframes pulse-accent {
+      0%,100% { box-shadow: 0 0 0 0 var(--accent-glow); }
+      50%     { box-shadow: 0 0 0 6px transparent; }
+    }
+
+    {% block extra_css %}{% endblock %}
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="navbar__inner">
+      <div class="navbar__links">
+        <a href="/" class="{{ 'active' if request.path == '/' else '' }}">Sector Search</a>
+        <a href="/geopolitics" class="{{ 'active' if request.path == '/geopolitics' else '' }}">Geopolitics</a>
+      </div>
+      <a href="/" class="navbar__brand" aria-label="Stocklytics home">
+        <img class="navbar__brand-wordmark" src="{{ url_for('static', filename='brand/stocklytics-wordmark.svg') }}" alt="Stocklytics" />
+      </a>
+    </div>
+  </nav>
+
+  <!-- PAGE CONTENT -->
+  {% block content %}{% endblock %}
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    Stocklytics &mdash; Macro Sector Intelligence &nbsp;|&nbsp;
+    Data: Finnhub &middot; NewsData.io &middot; yfinance &nbsp;|&nbsp;
+    NLP: ProsusAI/FinBERT &nbsp;|&nbsp;
+    <span>Not investment advice.</span>
+  </footer>
+
+</body>
+</html>

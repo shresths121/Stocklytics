@@ -1,0 +1,587 @@
+{% extends "base.html" %}
+{% block title %}Sector Search — Stocklytics{% endblock %}
+
+{% block extra_css %}
+/* ── SEARCH FORM ─────────────────────────────────────────────── */
+.search-wrap {
+  display: flex;
+  gap: 0.75rem;
+  max-width: 940px;
+  margin-bottom: 2rem;
+}
+.search-input {
+  flex: 1;
+  background: var(--bg-2);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  padding: 0.75rem 1.1rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.search-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-glow);
+}
+.search-input::placeholder { color: var(--text-muted); }
+.search-btn {
+  background: var(--accent);
+  color: #080c10;
+  border: none;
+  border-radius: var(--radius);
+  padding: 0.75rem 1.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+.search-btn:hover  { background: #5de0e0; }
+.search-btn:active { transform: scale(0.97); }
+
+/* ── SECTOR PILLS ────────────────────────────────────────────── */
+.sector-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  max-width: 980px;
+  margin-bottom: 2rem;
+}
+.sector-pill {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 0.3rem 0.9rem;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s;
+  font-family: var(--font-mono);
+}
+.sector-pill:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-glow);
+}
+
+/* ── RESULTS LAYOUT ──────────────────────────────────────────── */
+.results-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.results-ticker {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  padding-bottom: 0.06em;
+}
+.results-ticker span {
+  color: var(--accent);
+}
+
+/* ── PERFORMANCE GRID ────────────────────────────────────────── */
+.perf-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+@media(max-width:900px) { .perf-grid { grid-template-columns: repeat(3,1fr); } }
+@media(max-width:560px) { .perf-grid { grid-template-columns: repeat(2,1fr); } }
+
+/* ── SPARKLINE ───────────────────────────────────────────────── */
+.sparkline-wrap {
+  height: 60px;
+  margin-top: 0.5rem;
+}
+.sparkline-canvas { width: 100%; height: 100%; }
+
+/* ── SENTIMENT BAR ───────────────────────────────────────────── */
+.mood-bar-wrap {
+  margin: 1rem 0;
+}
+.mood-bar-track {
+  height: 8px;
+  background: var(--bg-3);
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 0.4rem 0;
+}
+.mood-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--negative), var(--positive));
+  transition: width 0.6s ease;
+}
+.mood-bar-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* ── NEWS ARTICLES ───────────────────────────────────────────── */
+.article-list { display: flex; flex-direction: column; gap: 0.85rem; }
+.article-card {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  transition: border-color 0.2s, background 0.2s;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.5rem 1rem;
+  align-items: start;
+}
+.article-card:hover {
+  border-color: var(--border-hi);
+  background: var(--bg-3);
+}
+.article-card__title {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  grid-column: 1;
+  line-height: 1.5;
+  padding-bottom: 0.03em;
+}
+.article-card__title a { color: inherit; }
+.article-card__title a:hover { color: var(--accent); text-decoration: none; }
+.article-card__meta {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  grid-column: 1;
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.article-card__summary {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  grid-column: 1 / -1;
+  line-height: 1.65;
+}
+.article-card__badges {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  align-items: flex-end;
+}
+
+/* ── EVENT IMPACT PANEL ──────────────────────────────────────── */
+.impact-panel {
+  background: var(--bg-1);
+  border: 1px solid var(--border-hi);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+.impact-panel__header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.impact-panel__title {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.impact-panel__desc {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+.sector-impact-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.84rem;
+}
+.sector-impact-row:last-child { border-bottom: none; }
+.sector-impact-name { color: var(--text-secondary); }
+.sector-impact-pct {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.sector-impact-pct.up   { color: var(--positive); }
+.sector-impact-pct.down { color: var(--negative); }
+
+/* ── 52W HIGH/LOW ────────────────────────────────────────────── */
+.range-bar-wrap { margin: 0.5rem 0; }
+.range-bar-track {
+  height: 6px;
+  background: var(--bg-3);
+  border-radius: 3px;
+  position: relative;
+  margin: 0.35rem 0;
+}
+.range-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+}
+.range-bar-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* ── TWO-COL LAYOUT ──────────────────────────────────────────── */
+.results-layout {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 1.5rem;
+  align-items: start;
+}
+@media(max-width:900px) { .results-layout { grid-template-columns: 1fr; } }
+@media(max-width:720px) {
+  .search-wrap {
+    flex-direction: column;
+  }
+  .search-btn {
+    width: 100%;
+  }
+}
+{% endblock %}
+
+{% block content %}
+<div class="page">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header fade-up">
+    <div class="page-header__eyebrow">▸ Macro Sector Analyzer</div>
+    <h1 class="page-header__title">Sector <span>Intelligence</span></h1>
+    <p class="page-header__sub">
+      Search any NIFTY sector to get AI-powered sentiment, macro event detection,
+      and historical index performance — all in one view.
+    </p>
+  </div>
+
+  <!-- SEARCH FORM -->
+  <form method="POST" action="/" class="fade-up fade-up-d1">
+    <div class="search-wrap">
+      <input
+        type="text"
+        name="query"
+        class="search-input"
+        placeholder="Search a sector — e.g. banking, IT, energy, pharma…"
+        value="{{ query }}"
+        autocomplete="off"
+        autofocus
+      />
+      <button type="submit" class="search-btn">Analyze ▶</button>
+    </div>
+  </form>
+
+  <!-- SECTOR QUICK-PILLS -->
+  <div class="sector-pills fade-up fade-up-d2">
+    {% for s in sector_list %}
+    <div class="sector-pill" onclick="document.querySelector('.search-input').value='{{ s.key }}'; document.querySelector('form').submit();">
+      {{ s.label }}
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- ERROR -->
+  {% if error %}
+  <div class="alert alert--error fade-up">⚠ {{ error }}</div>
+  {% endif %}
+
+  <!-- RESULTS -->
+  {% if results %}
+  {% set r = results %}
+  {% set perf = r.market.performance %}
+  {% set impact = r.market.event_impact %}
+  {% set sent = r.sentiment %}
+
+  <div class="results-header fade-up">
+    <div>
+      <div class="results-ticker">{{ r.sector_label }} &nbsp;<span>{{ r.ticker }}</span></div>
+    </div>
+    <div style="display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+      {% if r.top_event_key %}
+      <span class="badge badge--event">Event: {{ r.geo_impact.label if r.geo_impact else r.top_event_key }}</span>
+      {% endif %}
+      <span class="badge badge--{{ sent.overall_label }}">
+        Sentiment: {{ sent.overall_label | upper }}
+      </span>
+      <span class="badge badge--accent">{{ r.articles | length }} articles</span>
+    </div>
+  </div>
+
+  <div class="results-layout">
+
+    <!-- LEFT: Charts + Articles -->
+    <div>
+
+      <!-- PERFORMANCE STATS -->
+      {% if not perf.error %}
+      <div class="card fade-up fade-up-d1" style="margin-bottom:1.25rem;">
+        <div class="card__label">Index Performance</div>
+        <div class="perf-grid" style="margin-top:0.75rem;">
+
+          <div class="stat-chip">
+            <div class="stat-chip__label">Current</div>
+            <div class="stat-chip__value flat">{{ "{:,.0f}".format(perf.current_price) }}</div>
+          </div>
+
+          {% set w = perf.change_1w_pct %}
+          <div class="stat-chip">
+            <div class="stat-chip__label">1 Week</div>
+            <div class="stat-chip__value {{ 'up' if w > 0 else 'down' if w < 0 else 'flat' }}">
+              {{ '+' if w > 0 }}{{ "%.2f"|format(w) }}%
+            </div>
+          </div>
+
+          {% set m = perf.change_1m_pct %}
+          <div class="stat-chip">
+            <div class="stat-chip__label">1 Month</div>
+            <div class="stat-chip__value {{ 'up' if m > 0 else 'down' if m < 0 else 'flat' }}">
+              {{ '+' if m > 0 }}{{ "%.2f"|format(m) }}%
+            </div>
+          </div>
+
+          {% set q = perf.change_3m_pct %}
+          <div class="stat-chip">
+            <div class="stat-chip__label">3 Months</div>
+            <div class="stat-chip__value {{ 'up' if q > 0 else 'down' if q < 0 else 'flat' }}">
+              {{ '+' if q > 0 }}{{ "%.2f"|format(q) }}%
+            </div>
+          </div>
+
+          {% set y = perf.change_1y_pct %}
+          <div class="stat-chip">
+            <div class="stat-chip__label">1 Year</div>
+            <div class="stat-chip__value {{ 'up' if y > 0 else 'down' if y < 0 else 'flat' }}">
+              {{ '+' if y > 0 }}{{ "%.2f"|format(y) }}%
+            </div>
+          </div>
+        </div>
+
+        <!-- Sparkline -->
+        {% if perf.sparkline %}
+        <div class="sparkline-wrap">
+          <canvas class="sparkline-canvas" id="sparkline"></canvas>
+        </div>
+        {% endif %}
+
+        <!-- 52W Range -->
+        {% if perf.fifty_two_wk_high and perf.fifty_two_wk_low %}
+        {% set rng = perf.fifty_two_wk_high - perf.fifty_two_wk_low %}
+        {% set pos_pct = ((perf.current_price - perf.fifty_two_wk_low) / rng * 100) | round(1) if rng > 0 else 50 %}
+        <div class="range-bar-wrap" style="margin-top:1rem;">
+          <div class="card__label">52-Week Range</div>
+          <div class="range-bar-track">
+            <div class="range-bar-fill" style="width:{{ pos_pct }}%;"></div>
+          </div>
+          <div class="range-bar-labels">
+            <span>Low {{ "{:,.0f}".format(perf.fifty_two_wk_low) }}</span>
+            <span>Current {{ "{:,.0f}".format(perf.current_price) }}</span>
+            <span>High {{ "{:,.0f}".format(perf.fifty_two_wk_high) }}</span>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <!-- ARTICLES -->
+      <div class="card fade-up fade-up-d2">
+        <div class="card__label" style="margin-bottom:1rem;">Recent News &amp; Sentiment</div>
+        <div class="article-list">
+          {% for art in r.articles %}
+          <div class="article-card">
+            <div class="article-card__title">
+              <a href="{{ art.url }}" target="_blank" rel="noopener">{{ art.title }}</a>
+            </div>
+            <div class="article-card__meta">
+              <span>{{ art.source }}</span>
+              <span>{{ art.published_at }}</span>
+            </div>
+            {% if art.summary %}
+            <div class="article-card__summary">{{ art.summary[:200] }}{% if art.summary|length > 200 %}…{% endif %}</div>
+            {% endif %}
+            <div class="article-card__badges">
+              <span class="badge badge--{{ art.sentiment_label }}">
+                {{ art.sentiment_label | upper }}
+              </span>
+              {% if art.event_label and art.event_label != 'General Update' %}
+              <span class="badge badge--event">{{ art.event_label }}</span>
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div>
+
+      <!-- SENTIMENT SUMMARY -->
+      <div class="card fade-up fade-up-d1" style="margin-bottom:1.25rem;">
+        <div class="card__label">AI Sentiment Summary</div>
+        <div style="margin-top:0.75rem;">
+          <div class="mood-bar-wrap">
+            <div class="mood-bar-labels">
+              <span>Bearish</span>
+              <span>Bullish</span>
+            </div>
+            <div class="mood-bar-track">
+              <div class="mood-bar-fill" style="width:{{ sent.mood_pct }}%;"></div>
+            </div>
+          </div>
+          <div style="display:flex;gap:0.5rem;margin-top:0.75rem;justify-content:center;">
+            <span class="badge badge--positive">+{{ sent.counts.positive }} Positive</span>
+            <span class="badge badge--negative">{{ sent.counts.negative }} Negative</span>
+            <span class="badge badge--neutral">{{ sent.counts.neutral }} Neutral</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- EVENT IMPACT -->
+      {% if r.geo_impact %}
+      <div class="impact-panel fade-up fade-up-d2">
+        <div class="impact-panel__header">
+          <span class="badge badge--event">{{ r.geo_impact.label }}</span>
+        </div>
+        <div class="impact-panel__desc">{{ r.geo_impact.description }}</div>
+        <div class="divider"></div>
+
+        <div class="card__label" style="margin-bottom:0.5rem;">Expected Sector Gainers</div>
+        {% for sec_key in r.geo_impact.gainers %}
+        {% if sec_key in sector_list | map(attribute='key') | list %}
+        {% set pct = r.geo_impact.gain_pct.get(sec_key, 0) %}
+        <div class="sector-impact-row">
+          <span class="sector-impact-name">
+            {% for s in sector_list %}{% if s.key == sec_key %}{{ s.label }}{% endif %}{% endfor %}
+          </span>
+          <span class="sector-impact-pct up">+{{ "%.1f"|format(pct) }}%</span>
+        </div>
+        {% endif %}
+        {% endfor %}
+
+        <div class="divider"></div>
+        <div class="card__label" style="margin-bottom:0.5rem;">Expected Sector Losers</div>
+        {% for sec_key in r.geo_impact.losers %}
+        {% if sec_key in sector_list | map(attribute='key') | list %}
+        {% set pct = r.geo_impact.loss_pct.get(sec_key, 0) %}
+        <div class="sector-impact-row">
+          <span class="sector-impact-name">
+            {% for s in sector_list %}{% if s.key == sec_key %}{{ s.label }}{% endif %}{% endfor %}
+          </span>
+          <span class="sector-impact-pct down">{{ "%.1f"|format(pct) }}%</span>
+        </div>
+        {% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <!-- EVENT WINDOW HISTORY -->
+      {% if not impact.error %}
+      <div class="card fade-up fade-up-d3">
+        <div class="card__label">Historical Event Windows</div>
+        <p style="font-size:0.8rem;color:var(--text-secondary);margin:0.5rem 0 1rem;">
+          {{ impact.interpretation }}
+        </p>
+        {% for win in impact.event_windows %}
+        <div class="sector-impact-row">
+          <span class="sector-impact-name">{{ win.period }}</span>
+          <span class="sector-impact-pct {{ 'up' if win.pct_change > 0 else 'down' }}">
+            {{ '+' if win.pct_change > 0 }}{{ "%.1f"|format(win.pct_change) }}%
+          </span>
+        </div>
+        {% endfor %}
+        <div style="margin-top:0.75rem;display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <div class="stat-chip" style="flex:1;min-width:80px;">
+            <div class="stat-chip__label">Avg Impact</div>
+            <div class="stat-chip__value {{ 'up' if impact.avg_event_impact_pct > 0 else 'down' }}">
+              {{ '+' if impact.avg_event_impact_pct > 0 }}{{ "%.1f"|format(impact.avg_event_impact_pct) }}%
+            </div>
+          </div>
+          <div class="stat-chip" style="flex:1;min-width:80px;">
+            <div class="stat-chip__label">Best</div>
+            <div class="stat-chip__value up">+{{ "%.1f"|format(impact.best_window_pct) }}%</div>
+          </div>
+          <div class="stat-chip" style="flex:1;min-width:80px;">
+            <div class="stat-chip__label">Worst</div>
+            <div class="stat-chip__value down">{{ "%.1f"|format(impact.worst_window_pct) }}%</div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+    </div><!-- /sidebar -->
+  </div><!-- /results-layout -->
+
+  {% endif %}
+</div><!-- /page -->
+
+<!-- SPARKLINE SCRIPT -->
+{% if results and results.market.performance.sparkline %}
+<script>
+(function () {
+  const data = {{ results.market.performance.sparkline | tojson }};
+  const canvas = document.getElementById('sparkline');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width  = rect.width  * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  const W = rect.width, H = rect.height;
+  const min = Math.min(...data), max = Math.max(...data);
+  const range = max - min || 1;
+  const pad = 4;
+  const points = data.map((v, i) => ({
+    x: pad + (i / (data.length - 1)) * (W - 2 * pad),
+    y: H - pad - ((v - min) / range) * (H - 2 * pad),
+  }));
+
+  // Gradient fill
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, 'rgba(62,207,207,0.35)');
+  grad.addColorStop(1, 'rgba(62,207,207,0.00)');
+
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, H);
+  ctx.lineTo(points[0].x, points[0].y);
+  points.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+  ctx.lineTo(points[points.length - 1].x, H);
+  ctx.closePath();
+  ctx.fillStyle = grad;
+  ctx.fill();
+
+  // Line
+  ctx.beginPath();
+  ctx.moveTo(points[0].x, points[0].y);
+  points.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+  ctx.strokeStyle = '#3ecfcf';
+  ctx.lineWidth = 2;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+})();
+</script>
+{% endif %}
+{% endblock %}
